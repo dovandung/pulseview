@@ -619,11 +619,21 @@ void LogicSegment::reallocate_mipmap_level(MipMapLevel &m)
 	const uint64_t new_data_length = ((m.length + MipMapDataUnit - 1) /
 		MipMapDataUnit) * MipMapDataUnit;
 
-	if (new_data_length > m.data_length) {
-		m.data_length = new_data_length;
+		if (new_data_length > m.data_length) {
+		// Grow by at least half of the current size. Growing in fixed
+		// MipMapDataUnit steps means one realloc() per 64k entries, and
+		// where realloc() cannot extend a large block in place (Windows)
+		// every one of them copies the whole level: at 200 MS/s that is
+		// about 190 copies per second of a block that grows by 25 MB/s,
+		// which stalls the acquisition thread after about one second.
+		uint64_t grown_length = m.data_length + m.data_length / 2;
+		grown_length = ((grown_length + MipMapDataUnit - 1) /
+			MipMapDataUnit) * MipMapDataUnit;
+
+		m.data_length = max(new_data_length, grown_length);
 
 		// Padding is added to allow for the uint64_t write word
-		m.data = realloc(m.data, new_data_length * unit_size_ +
+		m.data = realloc(m.data, m.data_length * unit_size_ +
 			sizeof(uint64_t));
 	}
 }
