@@ -27,7 +27,7 @@ env:
   INSTALL_DIR: "${{ github.workspace }}/sr"
   LIBSERIALPORT_REPO: "https://github.com/sigrokproject/libserialport.git"
   LIBSIGROK_REPO: "https://github.com/dovandung/libsigrok.git"
-  LIBSIGROK_BRANCH: "master"
+  LIBSIGROK_BRANCH: "ch32-weact-rates"   # test build; master on the main branch
   # libuvc master needs CMake 3.21 since 48bb9fb; the MXE image has 3.20.1
   LIBUVC_BRANCH: "v0.0.9"
   LIBSIGROKDECODE_REPO: "https://github.com/sigrokproject/libsigrokdecode.git"
